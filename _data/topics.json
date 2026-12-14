@@ -1,0 +1,22 @@
+[
+  {
+    "id": "spark-databricks",
+    "title": "Spark & Databricks",
+    "description": "Distributed data processing, architecture maps and query examples."
+  },
+  {
+    "id": "identity-security",
+    "title": "Identity & Security",
+    "description": "Identity providers, tokens, authentication and access."
+  },
+  {
+    "id": "deployment-reliability",
+    "title": "Deployment & Reliability",
+    "description": "Releases, canary deployments, monitoring and recovery."
+  },
+  {
+    "id": "java",
+    "title": "Java",
+    "description": "A place for future Java concepts and implementation exercises."
+  }
+]

@@ -1,5 +1,9 @@
 ---
 layout: lesson
+topic: identity-security
+permalink: /identity-security/articles/001-who-vouches-for-you/
+redirect_from:
+  - /lessons/001-who-vouches-for-you/
 number: "001"
 title: Who vouches for you?
 summary: What an identity provider is, how a signed token proves who you are, and why AI agents now carry two names.

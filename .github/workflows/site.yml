@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: README lesson table is up to date
+      - name: Article indexes are up to date
         run: python3 scripts/lesson.py index --check
       - uses: actions/setup-node@v4
         with:
@@ -39,6 +39,8 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      - name: Navigation, study resources and legacy links work
+        run: python3 scripts/check-site.py _site
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
 

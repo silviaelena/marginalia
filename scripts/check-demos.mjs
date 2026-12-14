@@ -1,4 +1,4 @@
-// Opens every lessons/*/demo/index.html and devops/*/demo/index.html in a headless browser and fails on any
+// Opens every topic/articles/*/demo/index.html in a headless browser and fails on any
 // page error, console error or failed request.
 import { chromium } from "playwright";
 import { createServer } from "node:http";
@@ -24,11 +24,12 @@ await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
 
 const demos = [];
-for (const section of ["lessons", "devops"]) {
-  const entries = await readdir(path.join(root, section)).catch(() => []);
-  for (const lesson of entries.sort()) {
-    if (lesson.startsWith("_")) continue;
-    const name = `${section}/${lesson}`;
+const topics = JSON.parse(await readFile(path.join(root, "_data", "topics.json"), "utf8"));
+for (const topic of topics) {
+  const entries = await readdir(path.join(root, topic.id, "articles"), { withFileTypes: true }).catch(() => []);
+  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    if (!entry.isDirectory() || entry.name.startsWith("_")) continue;
+    const name = `${topic.id}/articles/${entry.name}`;
     try { await stat(path.join(root, name, "demo", "index.html")); demos.push(name); }
     catch { console.error(`✗ ${name}: missing demo/index.html`); process.exitCode = 1; }
   }

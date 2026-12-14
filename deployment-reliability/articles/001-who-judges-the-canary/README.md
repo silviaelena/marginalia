@@ -1,5 +1,9 @@
 ---
 layout: lesson
+topic: deployment-reliability
+permalink: /deployment-reliability/articles/001-who-judges-the-canary/
+redirect_from:
+  - /devops/001-who-judges-the-canary/
 number: "001"
 title: Who judges the canary?
 summary: How a canary deploy decides on its own whether a new version is safe, and why it starts two new copies of the app instead of one.

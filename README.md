@@ -1,82 +1,73 @@
 # marginalia
 
-Small lessons from the day job, each with a runnable demo.
-Notes from the margins, illustrated with public-domain art.
+Small lessons from software engineering, illustrated with public-domain art.
+Articles, reference material and exercises are organized by topic.
 
-**Read it as a website:** https://silviaelena.github.io/marginalia/
+**Read the blog:** https://silviaelena.github.io/marginalia/
 
-## Study library
+## Topics
 
-Reference material for understanding systems and preparing for interviews.
-The same Markdown pages are readable here and on the blog.
-
-| Section | Contents |
+| Topic | What belongs here |
 | --- | --- |
-| [System design](system-design/) | Architecture guides, diagrams, trade-offs and recall questions |
-| [Spark architecture](system-design/spark/) | Nine-page field guide, overview diagram and a guided reading order |
-| [Code](code/) | Structure for future coding exercises and implementation notes |
+| [Spark & Databricks](spark-databricks/) | Data processing, architecture guides and query examples |
+| [Identity & Security](identity-security/) | Identity providers, tokens, authentication and access |
+| [Deployment & Reliability](deployment-reliability/) | Releases, canary deployments, monitoring and recovery |
+| [Java](java/) | Future language notes and implementation exercises |
 
-Use topic folders for reference material. Short, question-led articles continue
-to live in `lessons/`, and deployment lessons in `devops/`.
+The blog lists articles chronologically. [Study support](study/) collects
+references and recall questions for revision and interview preparation.
 
-## Lessons
+## Articles
 
-<!-- lessons:start -->
-| #   | Question | Tags | Demo |
-| --- | -------- | ---- | ---- |
-| 001 | [Who vouches for you?](lessons/001-who-vouches-for-you/) | identity, security, tokens | [demo](lessons/001-who-vouches-for-you/demo/) |
-<!-- lessons:end -->
-
-## DevOps
-
-Notes on how code gets from a merge to production, numbered separately.
-
-<!-- devops:start -->
-| #   | Question | Tags | Demo |
-| --- | -------- | ---- | ---- |
-| 001 | [Who judges the canary?](devops/001-who-judges-the-canary/) | deployment, canary, statistics | [demo](devops/001-who-judges-the-canary/demo/) |
-<!-- devops:end -->
-
-## Running a demo
-
-Every demo is a single HTML file with no build step. Browsers only allow the
-Web Crypto API on secure origins such as `localhost`, so serve the folder:
-
-```bash
-cd lessons/001-who-vouches-for-you/demo
-python3 -m http.server 8000
-# open http://localhost:8000
-```
+<!-- articles:start -->
+| Date | Topic | Question | Demo |
+| --- | --- | --- | --- |
+| 2026-12-14 | [Deployment & Reliability](deployment-reliability/) | [Who judges the canary?](deployment-reliability/articles/001-who-judges-the-canary/) | [demo](deployment-reliability/articles/001-who-judges-the-canary/demo/) |
+| 2026-11-23 | [Identity & Security](identity-security/) | [Who vouches for you?](identity-security/articles/001-who-vouches-for-you/) | [demo](identity-security/articles/001-who-vouches-for-you/demo/) |
+<!-- articles:end -->
 
 ## Writing a lesson
 
 ```bash
-python3 scripts/lesson.py new 002 kebab-case-slug "The question?"
-python3 scripts/lesson.py new devops 002 kebab-case-slug "The question?"
-python3 scripts/lesson.py index   # refresh the tables above after editing front-matter
+python3 scripts/lesson.py new spark-databricks 001 where-does-spark-run "Where does Spark actually run?"
+python3 scripts/lesson.py index
 ```
 
-On every push, an automatic check opens each demo in a headless browser, and the
-site is only published when every demo loads cleanly.
+The topic identifiers are listed in [_data/topics.json](_data/topics.json).
+Each topic has its own article numbering. The helper updates the root index and
+the article lists on each topic page.
 
-See [ABOUT.md](ABOUT.md) for the house rules and credits.
+An article lives in `<topic>/articles/NNN-slug/`, with its Markdown, demo,
+figures and artwork kept together. Reference material lives under
+`<topic>/reference/`; implementation exercises can live under
+`<topic>/exercises/`. Create those folders when there is material to put in them.
+
+The Spark guide is in [spark-databricks/reference/spark/](spark-databricks/reference/spark/).
+Its original PDF is under `docs/`, and its overview image is under `figures/`.
+
+## Running a demo
+
+Each article demo is a single HTML file with no build step. Serve the repository
+so browser features such as Web Crypto run on a secure localhost origin:
+
+```bash
+python3 -m http.server 8000
+# open http://localhost:8000/identity-security/articles/001-who-vouches-for-you/demo/
+```
 
 ## Maintaining the blog
 
-GitHub Pages builds the site from this repository's Markdown and shared Jekyll
-layouts. Edit a lesson's `README.md` and front matter to update its article;
-there is no separate copy of the article to maintain in a frontend project.
+GitHub Pages renders the same Markdown through shared Jekyll layouts. There is
+one source for each article; no separate frontend copy needs to be maintained.
+New articles appear in the chronological blog, topic indexes, tags and Atom feed.
 
-Study pages have their own titles and permalinks in `system-design/` and `code/`.
-Keep PDFs under a topic's `docs/` folder and diagrams under `figures/`, alongside
-the reading notes that explain them. Add a dated, sourced lesson when a question
-is ready to become a short blog post.
+Checks verify the article indexes and open every topic's demo. The site also
+builds on pull requests. A successful `main` build publishes through the Pages
+workflow. Redirects preserve the original article URLs after the folder moves.
 
-Pull requests check demos and build the site. Merging to `main` runs the same
-checks and publishes the resulting site through the existing Pages workflow.
+See [ABOUT.md](ABOUT.md) for the house rules and credits.
 
 ## Copyright
 
 © 2026 Silvia Nistor. All rights reserved, including use for AI training.
 Artworks are public domain or CC0, as credited in each lesson.
-

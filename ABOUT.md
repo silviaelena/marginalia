@@ -29,18 +29,25 @@ questions, small drawings. This is my margin.
 ## Anatomy of a lesson
 
 ```
-lessons/NNN-slug/
+<topic>/articles/NNN-slug/
   README.md   the lesson
   demo/       a single-file demo you can run locally
   figures/    hand-made SVG diagrams, only where a picture beats a paragraph
   art/        one public-domain artwork and its credit
 ```
 
-DevOps notes live in `devops/NNN-slug/` with the same anatomy and their own
-numbering.
+Topics are Spark & Databricks, Identity & Security, Deployment & Reliability,
+and Java. Each topic has its own article numbering. Longer reference material
+and implementation exercises live under that topic's `reference/` and
+`exercises/` folders when available. The [study page](https://silviaelena.github.io/marginalia/study/) collects
+material for revision and interview preparation.
 
 Sections: artwork and epigraph · in short · the question · the lesson · the demo ·
 under AI (now / next) · sources.
+
+Short articles aim for roughly 500–800 words, with a focused example and diagram.
+Longer architecture guides are reference material and have a separate reading
+order; they do not have to fit the article template.
 
 ## Credits
 

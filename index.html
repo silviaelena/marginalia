@@ -5,46 +5,24 @@ title: marginalia
 <h1>Notes from the margins</h1>
 <p class="lede">{{ site.description }}</p>
 
-<section class="study-library" aria-labelledby="study-library-heading">
-  <h2 id="study-library-heading">Keep for later</h2>
-  <p>Architecture maps and study notes to revisit before an interview.</p>
+<section aria-labelledby="topics">
+  <h2 id="topics">Explore a topic</h2>
   <div class="collection-grid">
+    {% for topic in site.data.topics %}
     <article class="collection">
-      <p class="label">Understand the system</p>
-      <h3><a href="{{ '/system-design/' | relative_url }}">System design</a></h3>
-      <p>Responsibilities, data movement, concurrency and recovery.</p>
-      <p><a href="{{ '/system-design/spark/' | relative_url }}">Start with the Spark architecture guide</a></p>
+      <h3><a href="{{ topic.id | prepend: '/' | append: '/' | relative_url }}">{{ topic.title }}</a></h3>
+      <p>{{ topic.description }}</p>
     </article>
-    <article class="collection">
-      <p class="label">Practise the implementation</p>
-      <h3><a href="{{ '/code/' | relative_url }}">Code</a></h3>
-      <p>A home for future coding exercises, complexity notes and interview practice.</p>
-      <p class="meta">The collection is being prepared.</p>
-    </article>
+    {% endfor %}
   </div>
 </section>
 
-<h2 id="lessons">Latest lessons</h2>
+<aside class="takeaways">
+  <p class="label">Revisit and practise</p>
+  <p><a href="{{ '/study/' | relative_url }}">Study support</a> brings together reference guides,
+  diagrams and recall questions for interview preparation.</p>
+</aside>
 
-{% assign pages = site.pages | where: "layout", "lesson" %}
-{% assign lessons = pages | where_exp: "p", "p.section != 'devops'" | sort: "number" | reverse %}
-{% assign devops = pages | where: "section", "devops" | sort: "number" | reverse %}
-{% for group in (1..2) %}
-{% if group == 1 %}{% assign list = lessons %}{% else %}{% assign list = devops %}
-{% if list.size > 0 %}<h2 id="devops">DevOps</h2>{% endif %}{% endif %}
-<ol class="lessons">
-  {% for lesson in list %}
-  <li>
-    <span class="num">{{ lesson.number }}</span>
-    <a class="title" href="{{ lesson.url | relative_url }}">{{ lesson.title }}</a>
-    <p>{{ lesson.summary }}</p>
-    <p class="meta">
-      {{ lesson.date | date: "%-d %b %Y" }} ·
-      <a href="{{ lesson.url | relative_url }}demo/">demo</a>
-      {% for tag in lesson.tags %} · <a href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">#{{ tag }}</a>{% endfor %}
-    </p>
-  </li>
-  {% endfor %}
-</ol>
-{% endfor %}
-
+<h2 id="articles">Latest articles</h2>
+{% assign articles = site.pages | where: "layout", "lesson" | sort: "date" | reverse %}
+{% include articles.html articles=articles %}

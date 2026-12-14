@@ -1,0 +1,19 @@
+{% if include.articles.size > 0 %}
+<ol class="lessons">
+  {% for article in include.articles %}
+  {% assign topic = site.data.topics | where: "id", article.topic | first %}
+  <li>
+    <a class="title" href="{{ article.url | relative_url }}">{{ article.title }}</a>
+    <p>{{ article.summary }}</p>
+    <p class="meta">
+      {{ article.date | date: "%-d %b %Y" }}
+      {% if topic %} · <a href="{{ topic.id | prepend: '/' | append: '/' | relative_url }}">{{ topic.title }}</a>{% endif %}
+      · <a href="{{ article.url | append: 'demo/' | relative_url }}">demo</a>
+      {% for tag in article.tags %} · <a href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">#{{ tag }}</a>{% endfor %}
+    </p>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="meta">No articles have been published in this topic yet.</p>
+{% endif %}

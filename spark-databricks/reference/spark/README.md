@@ -1,11 +1,13 @@
 ---
 layout: default
 title: Apache Spark architecture
-permalink: /system-design/spark/
+permalink: /spark-databricks/reference/spark/
+redirect_from:
+  - /system-design/spark/
 description: A runtime map, a nine-page field guide and interview questions for understanding Apache Spark.
 ---
 
-[System design](../) / Apache Spark
+[Spark & Databricks](../../) / Apache Spark
 
 # Apache Spark architecture
 

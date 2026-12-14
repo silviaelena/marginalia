@@ -1,5 +1,5 @@
 title: marginalia
-description: Small lessons from the day job, each with a runnable demo. Notes from the margins, illustrated with public-domain art.
+description: Small lessons from software engineering, illustrated with public-domain art. Explore a topic, try a demo or revisit a study guide.
 author: Silvia Nistor
 url: https://silviaelena.github.io
 baseurl: /marginalia
@@ -7,14 +7,11 @@ lang: en
 
 plugins:
   - jekyll-seo-tag
+  - jekyll-redirect-from
 
 defaults:
   - scope: { path: "" }
     values: { layout: default }
-  - scope: { path: "lessons/*/README.md" }
-    values: { permalink: "/:path/" }
-  - scope: { path: "devops/*/README.md" }
-    values: { permalink: "/:path/", section: devops }
 
 exclude:
   - README.md
