@@ -14,10 +14,12 @@ a { color: var(--accent); }
 header.site, main, footer.site { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem; }
 header.site {
   display: flex; justify-content: space-between; align-items: baseline;
+  flex-wrap: wrap; gap: .75rem 1.5rem;
   padding-top: 1.5rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink);
 }
 header.site .brand { font-style: italic; font-size: 1.3rem; color: var(--ink); text-decoration: none; }
-header.site nav a { margin-left: 1rem; font-size: .9rem; }
+header.site nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+header.site nav a { font-size: .9rem; }
 main { padding-top: 1.5rem; padding-bottom: 3rem; }
 footer.site { border-top: 1px solid var(--rule); padding-top: 1rem; padding-bottom: 2rem; font-size: .85rem; color: var(--muted); }
 h1, h2, h3 { font-weight: normal; line-height: 1.25; }
@@ -68,3 +70,26 @@ blockquote:has(.callout-label) p:last-child { margin-bottom: 0; }
 th { font-weight: normal; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--ink); }
 .lesson-body #sources ~ * { font-size: .8rem; line-height: 1.55; color: var(--muted); }
 .lesson-body #sources ~ ul { padding-left: 1.1rem; }
+
+/* Study collections share the blog's paper-and-ink style. */
+html { scroll-padding-top: 1.5rem; }
+a { text-underline-offset: .18em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.skip-link { position: absolute; top: .5rem; left: 1rem; padding: .5rem .75rem; background: var(--paper); transform: translateY(-200%); z-index: 1; }
+.skip-link:focus { transform: translateY(0); }
+.collection-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0 2.5rem; }
+.collection { border: 1px solid var(--rule); border-top: 3px solid var(--accent); padding: 1.1rem; }
+.collection .label { font-size: .78rem; }
+.collection h3 { margin: .4rem 0 .75rem; font-size: 1.35rem; }
+.collection p { margin: .6rem 0; }
+.collection p:last-child { margin-bottom: 0; }
+details { border: 1px solid var(--rule); padding: .8rem 1rem; margin: 1.5rem 0; }
+summary { color: var(--accent); cursor: pointer; }
+td, th { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .collection-grid { grid-template-columns: 1fr; }
+  header.site nav { gap: .4rem .8rem; }
+  table { font-size: .8rem; }
+  th, td { padding: .4rem .3rem; }
+}
+
