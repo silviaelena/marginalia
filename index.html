@@ -1,7 +1,30 @@
 ---
 title: marginalia
 ---
+<p class="label">A software engineering notebook</p>
+<h1>Notes from the margins</h1>
 <p class="lede">{{ site.description }}</p>
+
+<section class="study-library" aria-labelledby="study-library-heading">
+  <h2 id="study-library-heading">Keep for later</h2>
+  <p>Architecture maps and study notes to revisit before an interview.</p>
+  <div class="collection-grid">
+    <article class="collection">
+      <p class="label">Understand the system</p>
+      <h3><a href="{{ '/system-design/' | relative_url }}">System design</a></h3>
+      <p>Responsibilities, data movement, concurrency and recovery.</p>
+      <p><a href="{{ '/system-design/spark/' | relative_url }}">Start with the Spark architecture guide</a></p>
+    </article>
+    <article class="collection">
+      <p class="label">Practise the implementation</p>
+      <h3><a href="{{ '/code/' | relative_url }}">Code</a></h3>
+      <p>A home for future coding exercises, complexity notes and interview practice.</p>
+      <p class="meta">The collection is being prepared.</p>
+    </article>
+  </div>
+</section>
+
+<h2 id="lessons">Latest lessons</h2>
 
 {% assign pages = site.pages | where: "layout", "lesson" %}
 {% assign lessons = pages | where_exp: "p", "p.section != 'devops'" | sort: "number" | reverse %}
@@ -24,3 +47,4 @@ title: marginalia
   {% endfor %}
 </ol>
 {% endfor %}
+
