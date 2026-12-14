@@ -36,6 +36,9 @@ lessons/NNN-slug/
   art/        one public-domain artwork and its credit
 ```
 
+DevOps notes live in `devops/NNN-slug/` with the same anatomy and their own
+numbering.
+
 Sections: artwork and epigraph · in short · the question · the lesson · the demo ·
 under AI (now / next) · sources.
 

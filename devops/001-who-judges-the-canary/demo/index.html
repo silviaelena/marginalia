@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noai, noimageai">
+<title>DevOps 001 · Who judges the canary? · canary judge</title>
+<style>
+  :root { --ink:#1d1b16; --paper:#f6f1e7; --rule:#c9bfa8; --muted:#6b6253; --ok:#2f6b3a; --warn:#8a6d1a; --bad:#9b2c2c; --accent:#7a4e1d; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#ece6d8; --paper:#1b1915; --rule:#4a443a; --muted:#a39a89; --ok:#7fc48a; --warn:#e0c070; --bad:#e08a8a; --accent:#d9a066; }
+  }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 Georgia, "Times New Roman", serif; }
+  main { max-width:1150px; margin:auto; padding:2rem 1rem 4rem; }
+  h1 { font-weight:normal; margin-bottom:.2rem; }
+  .lede { color:var(--accent); margin-top:0; }
+  .embedded h1, .embedded .lede { display:none; }
+  .embedded main { padding-top:1rem; padding-bottom:1rem; }
+  .grid { display:grid; grid-template-columns:minmax(280px, 1fr) minmax(320px, 2fr); gap:1.75rem; }
+  @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
+  section { border-top:2px solid var(--ink); padding-top:.5rem; }
+  h2 { font-size:.95rem; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); }
+  label { display:block; margin:.7rem 0 .1rem; }
+  label.inline { display:flex; gap:.5rem; align-items:baseline; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  input[type=number] { width:4.5rem; font:13px ui-monospace, Menlo, Consolas, monospace; background:transparent; color:inherit; border:1px solid var(--rule); padding:.2rem .3rem; }
+  output, .mono { font:13px ui-monospace, Menlo, Consolas, monospace; }
+  button { font:inherit; margin:.8rem .3rem .3rem 0; padding:.3rem .7rem; background:transparent; color:inherit; border:1px solid var(--ink); cursor:pointer; }
+  button:hover { background:var(--ink); color:var(--paper); }
+  table { border-collapse:collapse; width:100%; font-size:.9rem; }
+  th, td { text-align:left; padding:.35rem .4rem; border-bottom:1px solid var(--rule); vertical-align:middle; }
+  th { font-weight:normal; font-size:.75rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  td.num { font:13px ui-monospace, Menlo, Consolas, monospace; white-space:nowrap; }
+  svg.spark { display:block; width:140px; height:32px; }
+  .Pass { color:var(--ok); } .High, .Low, .Fail { color:var(--bad); } .Marginal { color:var(--warn); }
+  .score { font-size:2.4rem; line-height:1; margin:.8rem 0 .2rem; }
+  .legend { font-size:.85rem; color:var(--muted); }
+  .swatch { display:inline-block; width:1.4em; height:3px; vertical-align:middle; margin-right:.3em; }
+  .note { font-size:.85rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Who judges the canary?</h1>
+  <p class="lede">A fresh baseline, a canary and a judge. Change the canary and see what the judge decides.</p>
+
+  <div class="grid">
+    <section>
+      <h2>1 · The new version</h2>
+      <label for="latency">Canary latency change: <output id="latency-out"></output></label>
+      <input id="latency" type="range" min="-20" max="50" step="1" value="0">
+      <label for="errors">Extra errors per minute on the canary: <output id="errors-out"></output></label>
+      <input id="errors" type="range" min="0" max="3" step="0.25" value="0">
+
+      <h2 style="margin-top:1.6rem">2 · The experiment</h2>
+      <label for="samples">Samples per group (one per minute): <output id="samples-out"></output></label>
+      <input id="samples" type="range" min="10" max="300" step="10" value="30">
+      <label for="noise">Noise between machines: <output id="noise-out"></output></label>
+      <input id="noise" type="range" min="2" max="60" step="1" value="10">
+      <label class="inline"><input id="warm" type="checkbox"> Compare with long-running production instead of a fresh baseline</label>
+
+      <h2 style="margin-top:1.6rem">3 · Thresholds</h2>
+      <label class="inline">pass ≥ <input id="pass" type="number" min="0" max="100" value="90"> marginal ≥ <input id="marginal" type="number" min="0" max="100" value="75"></label>
+      <button id="reroll">Run again with new random noise</button>
+    </section>
+
+    <section>
+      <h2>4 · The judge</h2>
+      <p class="legend"><span class="swatch" style="background:var(--muted)"></span><span id="control-name">baseline (old, fresh)</span> &nbsp;
+        <span class="swatch" style="background:var(--accent)"></span>canary (new, fresh)</p>
+      <table>
+        <thead><tr><th>Metric</th><th>Samples</th><th>Control</th><th>Canary</th><th>p-value</th><th>Result</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="score"><span id="score"></span> <span id="verdict"></span></p>
+      <p id="outcome"></p>
+      <p class="note">Each metric gets a two-sided Mann–Whitney U test at 98% confidence. <code>High</code> or
+        <code>Low</code> counts as a failure unless the metric only cares about one direction. Score = metrics passed ÷ metrics × 100.
+        A critical metric that fails sets the score to 0. This is a simplified version of Kayenta's default judge:
+        one metric group, no outlier removal, and a normal approximation of the test.</p>
+    </section>
+  </div>
+</main>
+<script>
+if (window.self !== window.top) document.documentElement.classList.add('embedded');
+
+const $ = id => document.getElementById(id);
+let seed = 7;
+
+function rng(s) {
+  return function () {
+    s |= 0; s = s + 0x6D2B79F5 | 0;
+    let t = Math.imul(s ^ s >>> 15, 1 | s);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function gauss(r) {
+  let u = 0, v = 0;
+  while (u === 0) u = r();
+  while (v === 0) v = r();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+function lognormal(r, mean, sd) {
+  const s2 = Math.log(1 + sd * sd);
+  return mean * Math.exp(Math.sqrt(s2) * gauss(r) - s2 / 2);
+}
+function poisson(r, lambda) {
+  const l = Math.exp(-lambda); let k = 0, p = 1;
+  do { k++; p *= r(); } while (p > l);
+  return k - 1;
+}
+
+// Standard normal CDF (Abramowitz & Stegun 26.2.17).
+function phi(z) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const d = 0.3989422804014327 * Math.exp(-z * z / 2);
+  const p = d * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return z > 0 ? 1 - p : p;
+}
+
+function mannWhitney(a, b) {
+  const all = a.map(v => [v, 0]).concat(b.map(v => [v, 1])).sort((x, y) => x[0] - y[0]);
+  const n = all.length, ranks = new Array(n);
+  let tieTerm = 0;
+  for (let i = 0; i < n;) {
+    let j = i;
+    while (j + 1 < n && all[j + 1][0] === all[i][0]) j++;
+    const t = j - i + 1;
+    for (let k = i; k <= j; k++) ranks[k] = (i + j) / 2 + 1;
+    tieTerm += t * t * t - t;
+    i = j + 1;
+  }
+  let rb = 0;
+  all.forEach((x, i) => { if (x[1] === 1) rb += ranks[i]; });
+  const n1 = a.length, n2 = b.length;
+  const u = rb - n2 * (n2 + 1) / 2;
+  const sigma = Math.sqrt(n1 * n2 / 12 * ((n + 1) - tieTerm / (n * (n - 1))));
+  if (sigma === 0) return { p: 1, sign: 0 };
+  const z = (u - n1 * n2 / 2) / sigma;
+  return { p: 2 * (1 - phi(Math.abs(z))), sign: Math.sign(z) };
+}
+
+const METRICS = [
+  { name: "latency", unit: "ms", base: 120, direction: "increase", critical: false },
+  { name: "errors / min", unit: "", base: 0.5, direction: "increase", critical: true, count: true },
+  { name: "CPU", unit: "%", base: 40, direction: "either", critical: false },
+  { name: "memory", unit: "MB", base: 512, direction: "either", critical: false },
+];
+// A long-running process is warmer: caches are full, so it answers faster and uses
+// less CPU, but its memory has grown.
+const WARM = { "latency": 0.85, "CPU": 0.9, "memory": 1.4 };
+
+function sample(r, m, mean, noise, n) {
+  return Array.from({ length: n }, () => m.count ? poisson(r, mean) : lognormal(r, mean, noise));
+}
+
+function spark(a, b) {
+  const all = a.concat(b), lo = Math.min(...all), span = (Math.max(...all) - lo) || 1;
+  const line = (s, color) => {
+    const pts = s.map((v, i) => `${(i / Math.max(1, s.length - 1) * 138 + 1).toFixed(1)},${(31 - (v - lo) / span * 30).toFixed(1)}`).join(" ");
+    return `<polyline fill="none" stroke="${color}" stroke-width="1.2" points="${pts}"/>`;
+  };
+  return `<svg class="spark" viewBox="0 0 140 32" aria-hidden="true">${line(a, "var(--muted)")}${line(b, "var(--accent)")}</svg>`;
+}
+
+const fmt = (v, m) => m.count ? v.toFixed(2) : v.toFixed(m.unit === "%" ? 1 : 0) + " " + m.unit;
+const mean = s => s.reduce((x, y) => x + y, 0) / s.length;
+
+function run() {
+  const latency = +$("latency").value, extra = +$("errors").value, n = +$("samples").value;
+  const noise = +$("noise").value / 100, warm = $("warm").checked;
+  const pass = +$("pass").value, marginal = +$("marginal").value;
+  $("latency-out").textContent = (latency > 0 ? "+" : "") + latency + "%";
+  $("errors-out").textContent = extra.toFixed(2);
+  $("samples-out").textContent = n;
+  $("noise-out").textContent = "±" + Math.round(noise * 100) + "%";
+  $("control-name").textContent = warm ? "long-running production (old, warm)" : "baseline (old, fresh)";
+
+  const r = rng(seed);
+  let passed = 0, criticalFail = false;
+  $("rows").innerHTML = METRICS.map(m => {
+    const controlMean = m.base * (warm ? WARM[m.name] || 1 : 1);
+    const canaryMean = m.name === "latency" ? m.base * (1 + latency / 100) : m.count ? m.base + extra : m.base;
+    const a = sample(r, m, controlMean, noise, n), b = sample(r, m, canaryMean, noise, n);
+    const { p, sign } = mannWhitney(a, b);
+    let label = "Pass";
+    if (p < 0.02 && sign !== 0) {
+      label = sign > 0 ? "High" : "Low";
+      if (m.direction === "increase" && label === "Low") label = "Pass";
+    }
+    if (label === "Pass") passed++;
+    else if (m.critical) criticalFail = true;
+    return `<tr><td>${m.name}${m.critical ? ' <span class="mono">(critical)</span>' : ""}<br><span class="note">bad if ${m.direction === "increase" ? "higher" : "higher or lower"}</span></td>
+      <td>${spark(a, b)}</td><td class="num">${fmt(mean(a), m)}</td><td class="num">${fmt(mean(b), m)}</td>
+      <td class="num">${p < 0.0001 ? "&lt;0.0001" : p.toFixed(4)}</td><td class="${label}">${label}</td></tr>`;
+  }).join("");
+
+  const score = criticalFail ? 0 : Math.round(passed / METRICS.length * 100);
+  const verdict = score >= pass ? "Pass" : score >= marginal ? "Marginal" : "Fail";
+  $("score").textContent = score;
+  $("verdict").textContent = verdict;
+  $("verdict").className = verdict;
+  $("outcome").textContent = {
+    Pass: "The rollout continues: new-version pods scale up, the old ones scale down, and the baseline and canary are removed.",
+    Marginal: "In between. Depending on configuration, the rollout pauses for a person to decide, or treats it as a failure.",
+    Fail: criticalFail
+      ? "A critical metric failed, so the score is 0. The rollout aborts and production stays on the old version."
+      : "The rollout aborts. Production never left the old version, so only the canary's small share of traffic saw the change.",
+  }[verdict];
+}
+
+["latency", "errors", "samples", "noise", "warm", "pass", "marginal"].forEach(id => $(id).addEventListener("input", run));
+$("reroll").addEventListener("click", () => { seed = Math.floor(Math.random() * 1e9); run(); });
+run();
+</script>
+</body>
+</html>

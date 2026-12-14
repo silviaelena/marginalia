@@ -3,9 +3,14 @@ title: marginalia
 ---
 <p class="lede">{{ site.description }}</p>
 
-{% assign lessons = site.pages | where: "layout", "lesson" | sort: "number" | reverse %}
+{% assign pages = site.pages | where: "layout", "lesson" %}
+{% assign lessons = pages | where_exp: "p", "p.section != 'devops'" | sort: "number" | reverse %}
+{% assign devops = pages | where: "section", "devops" | sort: "number" | reverse %}
+{% for group in (1..2) %}
+{% if group == 1 %}{% assign list = lessons %}{% else %}{% assign list = devops %}
+{% if list.size > 0 %}<h2 id="devops">DevOps</h2>{% endif %}{% endif %}
 <ol class="lessons">
-  {% for lesson in lessons %}
+  {% for lesson in list %}
   <li>
     <span class="num">{{ lesson.number }}</span>
     <a class="title" href="{{ lesson.url | relative_url }}">{{ lesson.title }}</a>
@@ -18,3 +23,4 @@ title: marginalia
   </li>
   {% endfor %}
 </ol>
+{% endfor %}

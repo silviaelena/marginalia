@@ -13,6 +13,16 @@ Notes from the margins, illustrated with public-domain art.
 | 001 | [Who vouches for you?](lessons/001-who-vouches-for-you/) | identity, security, tokens | [demo](lessons/001-who-vouches-for-you/demo/) |
 <!-- lessons:end -->
 
+## DevOps
+
+Notes on how code gets from a merge to production, numbered separately.
+
+<!-- devops:start -->
+| #   | Question | Tags | Demo |
+| --- | -------- | ---- | ---- |
+| 001 | [Who judges the canary?](devops/001-who-judges-the-canary/) | deployment, canary, statistics | [demo](devops/001-who-judges-the-canary/demo/) |
+<!-- devops:end -->
+
 ## Running a demo
 
 Every demo is a single HTML file with no build step. Browsers only allow the
@@ -28,7 +38,8 @@ python3 -m http.server 8000
 
 ```bash
 python3 scripts/lesson.py new 002 kebab-case-slug "The question?"
-python3 scripts/lesson.py index   # refresh the table above after editing front-matter
+python3 scripts/lesson.py new devops 002 kebab-case-slug "The question?"
+python3 scripts/lesson.py index   # refresh the tables above after editing front-matter
 ```
 
 On every push, an automatic check opens each demo in a headless browser, and the

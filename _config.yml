@@ -13,6 +13,8 @@ defaults:
     values: { layout: default }
   - scope: { path: "lessons/*/README.md" }
     values: { permalink: "/:path/" }
+  - scope: { path: "devops/*/README.md" }
+    values: { permalink: "/:path/", section: devops }
 
 exclude:
   - README.md

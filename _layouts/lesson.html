@@ -8,7 +8,7 @@ layout: default
 {%- assign sections = body | split: '<h2 id="' -%}
 <article class="lesson">
   <p class="meta">
-    Lesson {{ page.number }}
+    {% if page.section == "devops" %}DevOps{% else %}Lesson{% endif %} {{ page.number }}
     · published {{ page.date | date: "%-d %b %Y" }}
     · facts last verified {{ page.last_verified | date: "%-d %b %Y" }}
     {% if page.tags %}·{% for tag in page.tags %} <a href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">#{{ tag }}</a>{% endfor %}{% endif %}

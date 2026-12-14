@@ -11,7 +11,7 @@ permalink: /tags/
 <h2 id="{{ tag | slugify }}">#{{ tag }}</h2>
 <ul>
   {% for lesson in lessons %}{% if lesson.tags contains tag %}
-  <li><a href="{{ lesson.url | relative_url }}">{{ lesson.number }} · {{ lesson.title }}</a></li>
+  <li><a href="{{ lesson.url | relative_url }}">{% if lesson.section == "devops" %}DevOps {% endif %}{{ lesson.number }} · {{ lesson.title }}</a></li>
   {% endif %}{% endfor %}
 </ul>
 {% endfor %}

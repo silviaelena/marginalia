@@ -13,7 +13,7 @@ layout: null
   {% assign lessons = site.pages | where: "layout", "lesson" | sort: "date" | reverse %}
   {% for lesson in lessons %}
   <entry>
-    <title>{{ lesson.number }} · {{ lesson.title | xml_escape }}</title>
+    <title>{% if lesson.section == "devops" %}DevOps {% endif %}{{ lesson.number }} · {{ lesson.title | xml_escape }}</title>
     <link href="{{ lesson.url | absolute_url }}"/>
     <id>{{ lesson.url | absolute_url }}</id>
     <published>{{ lesson.date | date_to_xmlschema }}</published>

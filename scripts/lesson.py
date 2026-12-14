@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Lesson helper.
 
-  python3 scripts/lesson.py new 002 slug "Question?"   create a lesson from the template
-  python3 scripts/lesson.py index                      rewrite the lesson table in README.md
-  python3 scripts/lesson.py index --check              fail if the table is out of date
+  python3 scripts/lesson.py new 002 slug "Question?"          create a lesson from the template
+  python3 scripts/lesson.py new devops 001 slug "Question?"   same, in the devops section
+  python3 scripts/lesson.py index                             rewrite the tables in README.md
+  python3 scripts/lesson.py index --check                     fail if a table is out of date
+
+Each section is a folder with its own numbering and its own table in README.md.
 """
 import datetime
 import pathlib
@@ -11,9 +14,8 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LESSONS = ROOT / "lessons"
+SECTIONS = ("lessons", "devops")
 README = ROOT / "README.md"
-START, END = "<!-- lessons:start -->", "<!-- lessons:end -->"
 
 LESSON_TEMPLATE = """---
 layout: lesson
@@ -114,15 +116,18 @@ def front_matter(path):
     return data
 
 
-def lessons():
-    for folder in sorted(p for p in LESSONS.iterdir() if p.is_dir() and not p.name.startswith("_")):
+def lessons(section):
+    root = ROOT / section
+    if not root.is_dir():
+        return
+    for folder in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith("_")):
         yield folder, front_matter(folder / "README.md")
 
 
-def table():
+def table(section):
     rows = ["| #   | Question | Tags | Demo |", "| --- | -------- | ---- | ---- |"]
-    for folder, fm in lessons():
-        link = f"lessons/{folder.name}/"
+    for folder, fm in lessons(section):
+        link = f"{section}/{folder.name}/"
         tags = ", ".join(t.strip() for t in fm.get("tags", "").strip("[]").split(",") if t.strip())
         rows.append(f"| {fm['number']} | [{fm['title']}]({link}) | {tags} | [demo]({link}demo/) |")
     return "\n".join(rows)
@@ -130,25 +135,30 @@ def table():
 
 def index(check):
     text = README.read_text(encoding="utf-8")
-    pattern = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
-    if not pattern.search(text):
-        sys.exit(f"README.md: markers {START} / {END} not found")
-    updated = pattern.sub(f"{START}\n{table()}\n{END}", text)
+    updated = text
+    for section in SECTIONS:
+        start, end = f"<!-- {section}:start -->", f"<!-- {section}:end -->"
+        pattern = re.compile(re.escape(start) + r".*?" + re.escape(end), re.S)
+        if not pattern.search(updated):
+            sys.exit(f"README.md: markers {start} / {end} not found")
+        updated = pattern.sub(lambda _: f"{start}\n{table(section)}\n{end}", updated)
     if check:
         if updated != text:
-            sys.exit("README.md lesson table is out of date: run python3 scripts/lesson.py index")
-        print("README.md lesson table is up to date")
+            sys.exit("README.md tables are out of date: run python3 scripts/lesson.py index")
+        print("README.md tables are up to date")
     elif updated != text:
         README.write_text(updated, encoding="utf-8")
-        print("README.md lesson table updated")
+        print("README.md tables updated")
 
 
-def new(number, slug, title):
-    if not re.fullmatch(r"\d{3}", number) or not re.fullmatch(r"[a-z0-9-]+", slug):
-        sys.exit("usage: lesson.py new 002 kebab-case-slug \"Question?\"")
-    folder = LESSONS / f"{number}-{slug}"
-    if folder.exists() or any(p.name.startswith(number + "-") for p in LESSONS.iterdir()):
-        sys.exit(f"lesson {number} already exists")
+def new(section, number, slug, title):
+    if section not in SECTIONS or not re.fullmatch(r"\d{3}", number) or not re.fullmatch(r"[a-z0-9-]+", slug):
+        sys.exit(__doc__)
+    root = ROOT / section
+    root.mkdir(exist_ok=True)
+    folder = root / f"{number}-{slug}"
+    if folder.exists() or any(p.name.startswith(number + "-") for p in root.iterdir()):
+        sys.exit(f"{section} {number} already exists")
     values = {"number": number, "title": title, "today": datetime.date.today().isoformat()}
     (folder / "demo").mkdir(parents=True)
     (folder / "art").mkdir()
@@ -162,6 +172,8 @@ def new(number, slug, title):
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args[:1] == ["new"] and len(args) == 4:
+        new("lessons", *args[1:])
+    elif args[:1] == ["new"] and len(args) == 5:
         new(*args[1:])
     elif args[:1] == ["index"]:
         index(check="--check" in args)
